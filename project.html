@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Wellness Monitor</title>
+    <style>
+        /* ==== RESET ==== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.3s;
+        }
+
+        /* Light and Dark theme variables */
+        :root {
+            --bg: #f1f4f9;
+            --text: #333;
+            --primary: #4e73df;
+            --secondary: #f8f9fc;
+            --card: #fff;
+            --border: #ddd;
+        }
+        body.dark {
+            --bg: #1e1e2f;
+            --text: #f1f1f1;
+            --primary: #9aa7ff;
+            --secondary: #2b2b40;
+            --card: #2e2e44;
+            --border: #444;
+        }
+
+        /* Header */
+        header {
+            background: var(--primary);
+            color: #fff;
+            padding: 15px 30px;
+            font-size: 1.6em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0px 2px 6px rgba(0,0,0,0.2);
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            background: var(--secondary);
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        nav button {
+            background: none;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--primary);
+            font-weight: 500;
+            transition: 0.3s;
+        }
+        nav button.active, nav button:hover {
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+        }
+
+        /* Dark mode toggle button */
+        .toggle-btn {
+            position: absolute;
+            right: 20px;
+            top: 18px;
+            background: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        body.dark .toggle-btn {
+            background: #444;
+            color: #fff;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 20px auto;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0px 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .card h2 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        input[type=range] {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+        .submit-btn:hover {
+            background: #2e59d9;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: var(--secondary);
+            font-weight: 500;
+        }
+
+        /* Pages */
+        .page { display: none; }
+        .page.active { display: block; animation: fadein 0.5s; }
+        @keyframes fadein { from {opacity: 0;} to {opacity: 1;} }
+
+        /* Graphs */
+        canvas {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            font-size: 14px;
+            color: var(--text);
+            background: var(--secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        Student Wellness Monitor
+        <button class="toggle-btn" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+        <button onclick="showPage('graphs', this)">Graphs</button>
+        <button onclick="showPage('about', this)">About</button>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="card">
+                <h2>Mood Tracker</h2>
+                <label>Rate your mood (Sad 😞 to Happy 😀)</label>
+                <input type="range" id="mood" min="1" max="5" value="3">
+            </div>
+            
+            <div class="card">
+                <h2>Stress Level</h2>
+                <label>How stressed are you?</label>
+                <input type="range" id="stress" min="1" max="5" value="2">
+            </div>
+
+            <div class="card">
+                <h2>Sleep Hours</h2>
+                <label>Hours of sleep last night:</label>
+                <input type="range" id="sleep" min="0" max="12" value="7">
+            </div>
+
+            <div class="card">
+                <h2>Exercise Routine</h2>
+                <label>Minutes exercised today:</label>
+                <input type="range" id="exercise" min="0" max="120" value="30">
+            </div>
+
+            <div class="card">
+                <button class="submit-btn" onclick="showReport()">Generate Wellness Report</button>
+                <div class="result" id="reportBox">Your report will appear here...</div>
+            </div>
+        </div>
+
+        <!-- Graphs Page -->
+        <div id="graphs" class="page">
+            <div class="card">
+                <h2>Your Wellness Graph</h2>
+                <canvas id="wellnessChart"></canvas>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <div class="card">
+                <h2>About this Project</h2>
+                <p>
+                    The Student Wellness Monitor is a tool to help students check their wellness daily – 
+                    mood, stress, sleep, and fitness.  
+                </p>
+                <p>
+                    Features: wellness dashboard, graphs, and dark mode UI. Made for AI-THON 2K25.  
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2025 Student Wellness Monitor | Hackathon Project
+    </footer>
+
+    <!-- Chart.js for Graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Navigation
+        function showPage(pageId, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark");
+            const btn = document.querySelector(".toggle-btn");
+            if (document.body.classList.contains("dark")) {
+                btn.textContent = "☀ Light Mode";
+            } else {
+                btn.textContent = "🌙 Dark Mode";
+            }
+        }
+
+        // Report Generator
+        function showReport() {
+            let mood = document.getElementById("mood").value;
+            let stress = document.getElementById("stress").value;
+            let sleep = document.getElementById("sleep").value;
+            let exercise = document.getElementById("exercise").value;
+
+            let report = "";
+
+            if(mood <= 2) report += "You seem sad 😟, try relaxing. 💙<br>";
+            else if(mood == 3) report += "You’re okay 😐, keep balanced. 🙂<br>";
+            else report += "Great mood! 😀 Stay positive.<br>";
+
+            if(stress >= 4) report += "High stress 😣, do yoga/meditate. 🌱<br>";
+            else if(stress == 3) report += "Moderate stress ⚖, keep balance.<br>";
+            else report += "Stress-free! 🙌<br>";
+
+            if(sleep < 6) report += "Low sleep 😴, aim 7-8 hrs.<br>";
+            else report += "Good sleep 👍<br>";
+
+            if(exercise < 20) report += "Do more movement 🏃<br>";
+            else report += "Active lifestyle 💪<br>";
+
+            document.getElementById("reportBox").innerHTML = report;
+
+            updateChart(mood, stress, sleep, exercise);
+        }
+
+        // Chart.js Graph
+        let ctx = document.getElementById('wellnessChart').getContext('2d');
+        let wellnessChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Mood', 'Stress', 'Sleep', 'Exercise'],
+                datasets: [{
+                    label: 'Wellness Data',
+                    data: [3, 2, 7, 30],
+                    backgroundColor: ['#4e73df','#e74a3b','#1cc88a','#f6c23e']
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Update Graph with values
+        function updateChart(mood, stress, sleep, exercise) {
+            wellnessChart.data.datasets[0].data = [mood, stress, sleep, exercise];
+            wellnessChart.update();
+        }
+    </script>
+</body>
+</html>
